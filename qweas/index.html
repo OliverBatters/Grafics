@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Интерактивная Графика - Лабораторная работа</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js"></script>
+</head>
+<body>
+    <h1>🎨 Интерактивная графика в браузере</h1>
+    <div class="subtitle">Лабораторная работа по Canvas API и анимациям</div>
+    
+    <div class="tab-buttons">
+        <button class="tab-btn active" data-tab="static">🏠 Статическая сцена</button>
+        <button class="tab-btn" data-tab="animation">⚽ Анимация шариков</button>
+        <button class="tab-btn" data-tab="drawing">✏️ Виртуальный маркер</button>
+        <button class="tab-btn" data-tab="game">🎮 Игра "Собиратель шариков"</button>
+    </div>
+    
+    <div class="container">
+        <div class="canvas-container">
+            <div class="loading" id="canvasLoading">Загрузка...</div>
+            <canvas id="gameCanvas" width="800" height="600"></canvas>
+            <div class="fps-counter" id="fpsCounter">FPS: 60</div>
+        </div>
+        
+        <div class="controls">
+            <!-- Статическая сцена -->
+            <div id="staticControls" class="control-section">
+                <h3>🏠 Настройки сцены</h3>
+                <div class="control-group">
+                    <label for="shadowColor">Цвет тени:</label>
+                    <input type="color" id="shadowColor" value="#333333">
+                </div>
+                <div class="control-group">
+                    <label for="shadowBlur">Размытие тени: <span class="value-display" id="blurValue">10</span></label>
+                    <input type="range" id="shadowBlur" min="0" max="20" value="10">
+                </div>
+                <div class="control-group">
+                    <label for="houseColor">Цвет дома:</label>
+                    <input type="color" id="houseColor" value="#FFCC99">
+                </div>
+                <button class="action-btn" id="redrawScene">🔄 Перерисовать сцену</button>
+                <div class="info-box">
+                    <strong>📝 Информация:</strong>
+                    <div class="instructions">Статическая сцена с домом, деревьями, солнцем и дорожкой. Используются градиенты, тени и SVG-изображения.</div>
+                </div>
+            </div>
+            
+            <!-- Анимация шариков -->
+            <div id="animationControls" class="control-section hidden">
+                <h3>⚽ Управление анимацией</h3>
+                <div class="control-group">
+                    <label>Количество шариков: <span class="value-display" id="ballCount">50</span></label>
+                    <input type="range" id="ballCountSlider" min="5" max="200" value="50">
+                    <div class="warning" id="performanceWarning"></div>
+                </div>
+                <div class="control-group">
+                    <label>Скорость анимации: <span class="value-display" id="speedValue">5</span></label>
+                    <input type="range" id="speedSlider" min="1" max="10" value="5">
+                </div>
+                <div class="control-group">
+                    <label>Гравитация: <span class="value-display" id="gravityValue">0.0</span></label>
+                    <input type="range" id="gravitySlider" min="0" max="20" value="0">
+                </div>
+                <div class="control-group">
+                    <label>Размер шариков: <span class="value-display" id="sizeValue">5</span></label>
+                    <input type="range" id="sizeSlider" min="1" max="10" value="5">
+                </div>
+                <button class="action-btn" id="resetBalls">🔄 Сбросить шарики</button>
+                <button class="action-btn secondary" id="toggleCollisions">⚠️ Включить коллизии</button>
+                <div class="info-box" id="collisionInfo">
+                    <strong>ℹ️ Статус:</strong> Коллизии выключены
+                    <div class="instructions">Двигайте мышью для притяжения шариков. Больше шариков = ниже производительность.</div>
+                </div>
+            </div>
+            
+            <!-- Виртуальный маркер -->
+            <div id="drawingControls" class="control-section hidden">
+                <h3>✏️ Настройки рисования</h3>
+                <div class="control-group">
+                    <label for="drawColor">Цвет линии:</label>
+                    <input type="color" id="drawColor" value="#FF0000">
+                </div>
+                <div class="control-group">
+                    <label for="lineWidth">Толщина линии: <span class="value-display" id="widthValue">5</span></label>
+                    <input type="range" id="lineWidth" min="1" max="50" value="5">
+                </div>
+                <div class="control-group">
+                    <label for="lineOpacity">Прозрачность: <span class="value-display" id="opacityValue">100%</span></label>
+                    <input type="range" id="lineOpacity" min="10" max="100" value="100">
+                </div>
+                <button class="action-btn" id="clearDrawing">🗑️ Очистить холст</button>
+                <button class="action-btn secondary" id="saveDrawing">💾 Сохранить рисунок</button>
+                <div class="info-box">
+                    <strong>🎨 Инструкция:</strong>
+                    <div class="instructions">Зажмите ЛКМ и двигайте мышь для рисования. Используйте правую кнопку для ластика.</div>
+                </div>
+            </div>
+            
+            <!-- Игра -->
+            <div id="gameControls" class="control-section hidden">
+                <h3>🎮 Управление игрой</h3>
+                <div class="stats">
+                    <div class="stat-item">
+                        Счет
+                        <span class="stat-value" id="score">0</span>
+                    </div>
+                    <div class="stat-item">
+                        Время
+                        <span class="stat-value" id="time">30</span>
+                    </div>
+                    <div class="stat-item">
+                        Цели
+                        <span class="stat-value" id="targetsLeft">20</span>
+                    </div>
+                    <div class="stat-item">
+                        Враги
+                        <span class="stat-value" id="enemiesCount">5</span>
+                    </div>
+                </div>
+                <div class="control-group">
+                    <label for="playerSpeed">Скорость игрока: <span class="value-display" id="playerSpeedValue">5</span></label>
+                    <input type="range" id="playerSpeed" min="1" max="10" value="5">
+                </div>
+                <div class="control-group">
+                    <label for="gameDifficulty">Сложность:</label>
+                    <select id="gameDifficulty" class="action-btn" style="width: 100%; padding: 12px;">
+                        <option value="easy">Легкая</option>
+                        <option value="medium" selected>Средняя</option>
+                        <option value="hard">Сложная</option>
+                    </select>
+                </div>
+                <button class="action-btn" id="startGame">🚀 Начать игру</button>
+                <button class="action-btn secondary hidden" id="pauseGame">⏸️ Пауза</button>
+                <button class="action-btn secondary hidden" id="restartGame">🔄 Заново</button>
+                <div class="info-box" id="gameMessage">
+                    <strong>🎯 Цель игры:</strong>
+                    <div class="instructions">Соберите 20 шариков за 30 секунд! Избегайте красных врагов. Управление: мышь или стрелки.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
